@@ -54,18 +54,25 @@ async def ask_manuka(req: ChatRequest, request: Request):
                 emotion = emo
                 raw_text = raw_text.replace(tag, "").strip()
 
-        is_arabic = any("\u0600" <= c <= "\u06FF" for c in raw_text)
-        if is_arabic:
-            voice = "ar-SY-AmanyNeural" if req.voice_gender == "female" else "ar-SY-LaithNeural"
-        else:
-            voice = "en-US-JennyNeural" if req.voice_gender == "female" else "en-US-GuyNeural"
+        # استخدام إعداداتك الذهبية للصوت (ZariyahNeural مع rate و pitch)
+        direct_audio_url = ""
+        try:
+            is_arabic = any("\u0600" <= c <= "\u06FF" for c in raw_text)
+            if is_arabic:
+                voice = "ar-SA-ZariyahNeural" if req.voice_gender == "female" else "ar-SA-HamedNeural"
+                comm = edge_tts.Communicate(raw_text, voice, rate="+5%", pitch="+8Hz")
+            else:
+                voice = "en-US-JennyNeural" if req.voice_gender == "female" else "en-US-GuyNeural"
+                comm = edge_tts.Communicate(raw_text, voice, rate="+5%", pitch="+5Hz")
 
-        file_name = f"{uuid.uuid4().hex}.mp3"
-        file_path = os.path.join("static/audio", file_name)
-        await edge_tts.Communicate(raw_text, voice).save(file_path)
+            file_name = f"{uuid.uuid4().hex}.mp3"
+            file_path = os.path.join("static/audio", file_name)
+            await comm.save(file_path)
 
-        base_url = str(request.base_url).rstrip("/").replace("http://", "https://")
-        direct_audio_url = f"{base_url}/audio/{file_name}"
+            base_url = str(request.base_url).rstrip("/").replace("http://", "https://")
+            direct_audio_url = f"{base_url}/audio/{file_name}"
+        except Exception:
+            direct_audio_url = ""
 
         return {
             "reply": raw_text,
