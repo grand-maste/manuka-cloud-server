@@ -38,7 +38,7 @@ async def ask_manuka(req: ChatRequest, request: Request):
             return {"reply": "API Key is missing in Render Environment.", "emotion": "sorrow", "audio_url": ""}
 
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+           model="gemini-3.5-flash-lite",
             contents=req.message,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_PROMPT,
