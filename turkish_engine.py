@@ -12,7 +12,7 @@ KESİN DİL KURALI:
 
 async def generate_turkish_reply(client, contents):
     response = client.models.generate_content(
-        model="gemini-2.5-pro",
+        model="gemini-3.5-flash",
         contents=contents,
         config=types.GenerateContentConfig(
             system_instruction=TURKISH_SYSTEM_PROMPT,
